@@ -20,7 +20,15 @@
   --accent: #0B0E14;
 }
 
-/* Base body and general text use JetBrains Mono */
+/* Hide scrollbars across browsers while keeping scroll functionality */
+html {
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* IE and Edge */
+}
+html::-webkit-scrollbar {
+  display: none; /* Chrome, Safari, Opera */
+}
+
 body, p, span, button, input, label, div {
   font-family: 'JetBrains Mono', monospace;
   font-variant-numeric: tabular-nums;
@@ -34,7 +42,6 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* Headings use clean Inter sans-serif */
 h1, h2, h3, h4, h5, h6 {
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
   letter-spacing: -0.025em;

@@ -188,13 +188,12 @@ export default function App() {
   }, [sunriseIso, sunsetIso, current]);
 
   return (
-    <div className="min-h-screen flex flex-col justify-between p-3 sm:p-6 max-w-7xl mx-auto overflow-x-hidden">
+    <div className="min-h-screen flex flex-col justify-between p-3 sm:p-4 w-full overflow-x-hidden">
       <div>
         {/* TOP BAR */}
-        <header className="flex items-center justify-between pb-4 sm:pb-6 border-b gap-2" style={{ borderColor: 'var(--border-subtle)' }}>
+        <header className="flex items-center justify-between pb-4 sm:pb-5 border-b gap-2 px-2" style={{ borderColor: 'var(--border-subtle)' }}>
           <div className="flex items-center gap-2.5">
             <Plane className="w-5 h-5 sm:w-6 sm:h-6 -rotate-45" />
-            {/* AMWeather logo text explicitly styled with clean sans-serif */}
             <span className="font-bold text-lg sm:text-xl tracking-tight" style={{ fontFamily: 'Inter, sans-serif' }}>
               AMWeather
             </span>
@@ -227,7 +226,7 @@ export default function App() {
         </header>
 
         {/* SEARCH & FLIGHT STATUS BAR */}
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 my-4 sm:my-5">
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 my-4 px-2">
           <form onSubmit={handleSearch} className="flex items-center gap-2 w-full sm:max-w-md">
             <div className="relative flex-1">
               <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2" style={{ color: 'var(--text-secondary)' }} />
@@ -271,7 +270,7 @@ export default function App() {
             Acquiring meteorological telemetry...
           </div>
         ) : (
-          <div className="space-y-4">
+          <div className="space-y-4 px-2">
             {/* PRIMARY 3-COLUMN TELEMETRY GRID */}
             <main className="grid grid-cols-1 lg:grid-cols-3 gap-4">
               <section className="rounded-xl border p-4 sm:p-6 flex flex-col justify-between"
@@ -674,7 +673,7 @@ export default function App() {
       </div>
 
       {/* FOOTER */}
-      <footer className="mt-8 pt-4 border-t flex flex-wrap items-center justify-between text-[10px] sm:text-[11px] gap-2"
+      <footer className="mt-8 pt-4 border-t flex flex-wrap items-center justify-between text-[10px] sm:text-[11px] gap-2 px-2"
         style={{ borderColor: 'var(--border-subtle)', color: 'var(--text-secondary)' }}>
         <span className="flex items-center gap-1.5">
           <Radio className="w-3.5 h-3.5 shrink-0" /> AMWeather Aviation Meteorological Suite
@@ -762,7 +761,7 @@ export default function App() {
             </div>
 
             <div className="pt-4 border-t text-xs" style={{ borderColor: 'var(--border-subtle)', color: 'var(--text-secondary)' }}>
-              AMWeather v1.9 · Render Static Build Ready
+              AMWeather v1.10 · Render Static Build Ready
             </div>
           </div>
         </div>
