@@ -135,22 +135,35 @@ export default function App() {
     : '10.0';
   const flightCategory = Number(visibilityKm) >= 8 ? 'VFR' : Number(visibilityKm) >= 5 ? 'MVFR' : 'IFR';
 
-  // Biking Score Calculation (0 to 100)
+  // Enhanced & Strict Biking Score Calculation (0 to 100)
   const bikingScore = React.useMemo(() => {
     if (!current) return 70;
     let score = 100;
     const temp = current.temperature_2m;
     const windKmh = current.wind_speed_10m || 0;
     const precip = current.precipitation || 0;
+    const weatherCode = current.weather_code || 0;
 
-    if (temp < 5) score -= (5 - temp) * 4;
-    if (temp > 28) score -= (temp - 28) * 5;
-    if (temp < -2 || temp > 38) score = 20;
+    // 1. Temperature penalties (ideal 18-24°C)
+    if (temp < 10) score -= (10 - temp) * 3;
+    if (temp > 26) score -= (temp - 26) * 4;
+    if (temp < 2 || temp > 35) score -= 30;
 
-    if (windKmh > 15) score -= (windKmh - 15) * 1.5;
-    if (precip > 0) score -= precip * 35;
+    // 2. Aggressive Wind penalties (starts hurting above 12 km/h)
+    if (windKmh > 12) {
+      score -= (windKmh - 12) * 2.5;
+    }
 
-    return Math.max(10, Math.min(100, Math.round(score)));
+    // 3. Strict Rain & Drizzle penalties
+    if (precip > 0) {
+      score -= precip * 50; // Heavy drop per mm of rain
+    }
+    // Check weather code for drizzle/rain/showers even if precipitation rate registers low
+    if ([51, 53, 55, 61, 63, 65, 80, 81, 82].includes(weatherCode)) {
+      score -= 35; // Immediate penalty for drizzle/rain conditions
+    }
+
+    return Math.max(5, Math.min(100, Math.round(score)));
   }, [current]);
 
   const formatWind = (kmh) => {
@@ -302,7 +315,7 @@ export default function App() {
                 style={{ backgroundColor: 'var(--bg-primary)', borderColor: 'var(--border-subtle)' }}>
                 <Bike className="w-3.5 h-3.5 text-emerald-400" />
                 <span style={{ color: 'var(--text-secondary)' }}>BIKE:</span>
-                <span className={bikingScore >= 75 ? 'text-emerald-400 font-bold' : bikingScore >= 50 ? 'text-amber-400 font-bold' : 'text-rose-400 font-bold'}>
+                <span className={bikingScore >= 70 ? 'text-emerald-400 font-bold' : bikingScore >= 40 ? 'text-amber-400 font-bold' : 'text-rose-400 font-bold'}>
                   {bikingScore}/100
                 </span>
               </div>
@@ -408,7 +421,7 @@ export default function App() {
                 )}
               </section>
 
-              {/* SOLAR TRAJECTORY & MOON CARD (Restored Full View) */}
+              {/* SOLAR TRAJECTORY & MOON CARD */}
               <section className="rounded-xl border p-4 sm:p-6 flex flex-col justify-between"
                 style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border-subtle)' }}>
                 <div className="flex items-start justify-between">
@@ -761,7 +774,7 @@ export default function App() {
             </div>
 
             <div className="pt-4 border-t text-xs" style={{ borderColor: 'var(--border-subtle)', color: 'var(--text-secondary)' }}>
-              AMWeather v1.14 · Render Static Build Ready
+              AMWeather v1.15 · Render Static Build Ready
             </div>
           </div>
         </div>
