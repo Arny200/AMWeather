@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import {
   Plane, Search, MapPin, Droplets, Gauge, CloudRain, Wind,
-  Settings, X, Sun, Moon, Navigation, Compass, Sunrise, Sunset, Radio, CloudSun
+  Settings, X, Sun, Moon, Navigation, Compass, Sunrise, Sunset, Radio, CloudSun, ExternalLink, User
 } from 'lucide-react';
 
 export default function App() {
@@ -193,7 +193,6 @@ export default function App() {
         {/* TOP BAR */}
         <header className="flex items-center justify-between pb-4 sm:pb-5 border-b gap-2 px-2" style={{ borderColor: 'var(--border-subtle)' }}>
           <div className="flex items-center gap-2.5">
-            {/* Composite Weather + Aviation Logo */}
             <div className="relative flex items-center justify-center w-8 h-8 rounded-lg border bg-zinc-900/50 shrink-0"
               style={{ borderColor: 'var(--border-subtle)' }}>
               <CloudSun className="w-4 h-4 text-sky-400 absolute -top-1 -right-1" />
@@ -686,10 +685,10 @@ export default function App() {
         <span>Live telemetry via Open-Meteo · Hosted on Render</span>
       </footer>
 
-      {/* SETTINGS DRAWER */}
+      {/* SETTINGS DRAWER WITH POP-IN ANIMATION, SHORTER WHITE TOGGLES & ABOUT ME */}
       {settingsOpen && (
         <div className="fixed inset-0 z-50 flex justify-end bg-black/70 backdrop-blur-xs">
-          <div className="w-full max-w-sm h-full border-l p-6 flex flex-col justify-between overflow-y-auto"
+          <div className="w-full max-w-sm h-full border-l p-6 flex flex-col justify-between overflow-y-auto animate-slide-in"
             style={{ backgroundColor: 'var(--bg-primary)', borderColor: 'var(--border-subtle)' }}>
             <div>
               <div className="flex items-center justify-between pb-5 border-b" style={{ borderColor: 'var(--border-subtle)' }}>
@@ -721,14 +720,15 @@ export default function App() {
                         {darkMode ? 'AMOLED Dark Mode' : 'Daylight Light Mode'}
                       </div>
                       <div className="text-xs" style={{ color: 'var(--text-secondary)' }}>
-                        Defaults to pure black cockpit theme
+                        Pure black cockpit theme
                       </div>
                     </div>
+                    {/* Shorter, White Toggle Switch */}
                     <button
                       onClick={() => setDarkMode(!darkMode)}
-                      className={`w-12 h-6 rounded-full p-1 transition cursor-pointer ${darkMode ? 'bg-white' : 'bg-slate-400'}`}
+                      className={`w-10 h-5 rounded-full p-0.5 transition cursor-pointer ${darkMode ? 'bg-white' : 'bg-zinc-700'}`}
                     >
-                      <div className={`w-4 h-4 rounded-full transition-transform ${darkMode ? 'translate-x-6 bg-black' : 'translate-x-0 bg-white'}`} />
+                      <div className={`w-4 h-4 rounded-full transition-transform ${darkMode ? 'translate-x-5 bg-black' : 'translate-x-0 bg-white'}`} />
                     </button>
                   </div>
 
@@ -736,14 +736,15 @@ export default function App() {
                     <div>
                       <div className="text-sm font-medium">Wind in Knots (kt)</div>
                       <div className="text-xs" style={{ color: 'var(--text-secondary)' }}>
-                        Use aviation standard knots over km/h
+                        Aviation standard knots
                       </div>
                     </div>
+                    {/* Shorter, White Toggle Switch */}
                     <button
                       onClick={() => setUseKnots(!useKnots)}
-                      className={`w-12 h-6 rounded-full p-1 transition cursor-pointer ${useKnots ? 'bg-emerald-400' : 'bg-zinc-700'}`}
+                      className={`w-10 h-5 rounded-full p-0.5 transition cursor-pointer ${useKnots ? 'bg-white' : 'bg-zinc-700'}`}
                     >
-                      <div className={`w-4 h-4 rounded-full bg-black transition-transform ${useKnots ? 'translate-x-6' : 'translate-x-0'}`} />
+                      <div className={`w-4 h-4 rounded-full transition-transform ${useKnots ? 'translate-x-5 bg-black' : 'translate-x-0 bg-white'}`} />
                     </button>
                   </div>
 
@@ -751,22 +752,52 @@ export default function App() {
                     <div>
                       <div className="text-sm font-medium">Raw METAR Ticker</div>
                       <div className="text-xs" style={{ color: 'var(--text-secondary)' }}>
-                        Display coded aviation weather string
+                        Display coded metar string
                       </div>
                     </div>
+                    {/* Shorter, White Toggle Switch */}
                     <button
                       onClick={() => setShowMetar(!showMetar)}
-                      className={`w-12 h-6 rounded-full p-1 transition cursor-pointer ${showMetar ? 'bg-emerald-400' : 'bg-zinc-700'}`}
+                      className={`w-10 h-5 rounded-full p-0.5 transition cursor-pointer ${showMetar ? 'bg-white' : 'bg-zinc-700'}`}
                     >
-                      <div className={`w-4 h-4 rounded-full bg-black transition-transform ${showMetar ? 'translate-x-6' : 'translate-x-0'}`} />
+                      <div className={`w-4 h-4 rounded-full transition-transform ${showMetar ? 'translate-x-5 bg-black' : 'translate-x-0 bg-white'}`} />
                     </button>
+                  </div>
+                </div>
+
+                {/* ABOUT ME SECTION */}
+                <div className="pt-4 border-t" style={{ borderColor: 'var(--border-subtle)' }}>
+                  <span className="text-[10px] uppercase tracking-[0.2em] block mb-3" style={{ color: 'var(--text-secondary)' }}>
+                    ABOUT THE CREATOR
+                  </span>
+                  <div className="p-3 rounded-lg border space-y-2.5" style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border-subtle)' }}>
+                    <div className="flex items-center gap-2">
+                      <User className="w-4 h-4 text-sky-400 shrink-0" />
+                      <span className="text-xs font-semibold">Created by Arnold Mathew</span>
+                    </div>
+                    <p className="text-[11px]" style={{ color: 'var(--text-secondary)' }}>
+                      High-performance aviation meteorological suite engineered for precision cockpit telemetry.
+                    </p>
+                    <div className="pt-2 border-t space-y-1.5" style={{ borderColor: 'var(--border-subtle)' }}>
+                      <span className="text-[9px] uppercase tracking-wider block" style={{ color: 'var(--text-secondary)' }}>Other Projects</span>
+                      <a href="https://aeroam.onrender.com" target="_blank" rel="noopener noreferrer" 
+                        className="flex items-center justify-between text-xs hover:text-sky-400 transition py-0.5">
+                        <span>aeroam.onrender.com</span>
+                        <ExternalLink className="w-3 h-3 opacity-70" />
+                      </a>
+                      <a href="https://amvelo.onrender.com" target="_blank" rel="noopener noreferrer" 
+                        className="flex items-center justify-between text-xs hover:text-sky-400 transition py-0.5">
+                        <span>amvelo.onrender.com</span>
+                        <ExternalLink className="w-3 h-3 opacity-70" />
+                      </a>
+                    </div>
                   </div>
                 </div>
               </div>
             </div>
 
             <div className="pt-4 border-t text-xs" style={{ borderColor: 'var(--border-subtle)', color: 'var(--text-secondary)' }}>
-              AMWeather v1.11 · Render Static Build Ready
+              AMWeather v1.12 · Render Static Build Ready
             </div>
           </div>
         </div>

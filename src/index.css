@@ -20,13 +20,12 @@
   --accent: #0B0E14;
 }
 
-/* Hide scrollbars across browsers while keeping scroll functionality */
 html {
-  scrollbar-width: none; /* Firefox */
-  -ms-overflow-style: none; /* IE and Edge */
+  scrollbar-width: none;
+  -ms-overflow-style: none;
 }
 html::-webkit-scrollbar {
-  display: none; /* Chrome, Safari, Opera */
+  display: none;
 }
 
 body, p, span, button, input, label, div {
@@ -51,4 +50,19 @@ h1, h2, h3, h4, h5, h6 {
 .font-mono-tabular {
   font-variant-numeric: tabular-nums;
   font-family: 'JetBrains Mono', monospace;
+}
+
+@keyframes slideInRight {
+  from {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+.animate-slide-in {
+  animation: slideInRight 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
