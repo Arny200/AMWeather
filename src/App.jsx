@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import {
   Plane, Search, MapPin, Droplets, Gauge, CloudRain, Wind,
-  Settings, X, Sun, Moon, Navigation, Compass, Sunrise, Sunset, Radio, CloudSun, ExternalLink, User
+  Settings, X, Sun, Moon, Navigation, Compass, Sunrise, Sunset, Radio, CloudSun, ExternalLink, User, Bike
 } from 'lucide-react';
 
 export default function App() {
@@ -135,6 +135,30 @@ export default function App() {
     : '10.0';
   const flightCategory = Number(visibilityKm) >= 8 ? 'VFR' : Number(visibilityKm) >= 5 ? 'MVFR' : 'IFR';
 
+  // Biking Score Calculation (0 to 100)
+  const bikingScore = React.useMemo(() => {
+    if (!current) return 70;
+    let score = 100;
+    const temp = current.temperature_2m;
+    const windKmh = current.wind_speed_10m || 0;
+    const precip = current.precipitation || 0;
+
+    // Temperature penalty (ideal is 18-22°C, penalty if too cold or hot)
+    if (temp < 5) score -= (5 - temp) * 4;
+    if (temp > 28) score -= (temp - 28) * 5;
+    if (temp < -2 || temp > 38) score = 20;
+
+    // Wind penalty (strong winds reduce score)
+    if (windKmh > 15) score -= (windKmh - 15) * 1.5;
+
+    // Precipitation penalty
+    if (precip > 0) score -= precip * 35;
+
+    return Math.max(10, Math.min(100, Math.round(score)));
+  }, [current]);
+
+  const bikingRatingText = bikingScore >= 85 ? 'Prime Riding Conditions' : bikingScore >= 60 ? 'Moderate / Good Ride' : 'Unfavourable Cycling';
+
   const formatWind = (kmh) => {
     if (kmh == null) return '--';
     return useKnots ? `${Math.round(kmh * 0.539957)} kt` : `${Math.round(kmh)} km/h`;
@@ -229,44 +253,64 @@ export default function App() {
           </div>
         </header>
 
-        {/* SEARCH & FLIGHT STATUS BAR */}
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 my-4 px-2">
-          <form onSubmit={handleSearch} className="flex items-center gap-2 w-full sm:max-w-md">
-            <div className="relative flex-1">
-              <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2" style={{ color: 'var(--text-secondary)' }} />
-              <input
-                type="text"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search city, airfield or coordinates..."
-                className="w-full pl-10 pr-4 py-2 rounded-lg border text-sm outline-none"
-                style={{
-                  backgroundColor: 'var(--bg-card)',
-                  borderColor: 'var(--border-subtle)',
-                  color: 'var(--text-primary)'
-                }}
-              />
-            </div>
-            <button
-              type="submit"
-              className="px-4 py-2 rounded-lg border text-xs uppercase tracking-wider font-medium cursor-pointer shrink-0"
-              style={{ backgroundColor: 'var(--bg-elevated)', borderColor: 'var(--border-subtle)' }}
-            >
-              Locate
-            </button>
-          </form>
+        {/* SEARCH, STATUS & WEATHER BRIEF BAR */}
+        <div className="flex flex-col gap-3 my-4 px-2">
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+            <form onSubmit={handleSearch} className="flex items-center gap-2 w-full sm:max-w-md">
+              <div className="relative flex-1">
+                <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2" style={{ color: 'var(--text-secondary)' }} />
+                <input
+                  type="text"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder="Search city, airfield or coordinates..."
+                  className="w-full pl-10 pr-4 py-2 rounded-lg border text-sm outline-none"
+                  style={{
+                    backgroundColor: 'var(--bg-card)',
+                    borderColor: 'var(--border-subtle)',
+                    color: 'var(--text-primary)'
+                  }}
+                />
+              </div>
+              <button
+                type="submit"
+                className="px-4 py-2 rounded-lg border text-xs uppercase tracking-wider font-medium cursor-pointer shrink-0"
+                style={{ backgroundColor: 'var(--bg-elevated)', borderColor: 'var(--border-subtle)' }}
+              >
+                Locate
+              </button>
+            </form>
 
-          <div className="flex items-center justify-between sm:justify-end gap-2 text-xs font-mono-tabular">
-            <span className="px-2.5 py-1.5 rounded-md border flex items-center gap-1.5 truncate"
-              style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border-subtle)' }}>
-              <MapPin className="w-3.5 h-3.5 shrink-0" style={{ color: 'var(--text-secondary)' }} />
-              <span className="truncate">{location.lat.toFixed(1)}°N, {Math.abs(location.lon).toFixed(1)}°{location.lon >= 0 ? 'E' : 'W'}</span>
-            </span>
-            <span className="px-2.5 py-1.5 rounded-md border font-semibold shrink-0"
-              style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border-subtle)' }}>
-              RULES: <span className="text-emerald-400">{flightCategory}</span>
-            </span>
+            <div className="flex items-center justify-between sm:justify-end gap-2 text-xs font-mono-tabular">
+              <span className="px-2.5 py-1.5 rounded-md border flex items-center gap-1.5 truncate"
+                style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border-subtle)' }}>
+                <MapPin className="w-3.5 h-3.5 shrink-0" style={{ color: 'var(--text-secondary)' }} />
+                <span className="truncate">{location.lat.toFixed(1)}°N, {Math.abs(location.lon).toFixed(1)}°{location.lon >= 0 ? 'E' : 'W'}</span>
+              </span>
+              <span className="px-2.5 py-1.5 rounded-md border font-semibold shrink-0"
+                style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border-subtle)' }}>
+                RULES: <span className="text-emerald-400">{flightCategory}</span>
+              </span>
+            </div>
           </div>
+
+          {/* SHORT & SWEET WEATHER BRIEF BANNER */}
+          {current && (
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 p-3 rounded-lg border text-xs"
+              style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border-subtle)' }}>
+              <div className="flex items-center gap-2.5">
+                <CloudSun className="w-4 h-4 text-sky-400 shrink-0" />
+                <span>
+                  <strong className="font-semibold text-white">{location.name}:</strong> Currently {Math.round(current.temperature_2m)}°C with {getConditionText(current.weather_code).toLowerCase()}. Winds at {formatWind(current.wind_speed_10m)}.
+                </span>
+              </div>
+              <div className="flex items-center gap-2 px-2.5 py-1 rounded border font-mono-tabular shrink-0"
+                style={{ backgroundColor: 'var(--bg-primary)', borderColor: 'var(--border-subtle)' }}>
+                <Bike className="w-3.5 h-3.5 text-emerald-400" />
+                <span>BIKE SCORE: <strong className={bikingScore >= 75 ? 'text-emerald-400' : bikingScore >= 50 ? 'text-amber-400' : 'text-rose-400'}>{bikingScore}/100</strong></span>
+              </div>
+            </div>
+          )}
         </div>
 
         {loading || !current ? (
@@ -367,24 +411,49 @@ export default function App() {
                 )}
               </section>
 
-              {/* SOLAR TRAJECTORY & MOON CARD */}
+              {/* BIKING CONDITIONS & SOLAR/MOON CARD */}
               <section className="rounded-xl border p-4 sm:p-6 flex flex-col justify-between"
                 style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border-subtle)' }}>
                 <div className="flex items-start justify-between">
                   <div>
                     <span className="text-[10px] sm:text-[11px] uppercase tracking-[0.15em]" style={{ color: 'var(--text-secondary)' }}>
-                      DAYLIGHT & LUNAR LEG
+                      AMVELO · CYCLING INDEX
                     </span>
-                    <h2 className="text-base sm:text-lg font-semibold mt-0.5">Solar & Moon Ephemeris</h2>
+                    <h2 className="text-base sm:text-lg font-semibold mt-0.5">Biking Score</h2>
                   </div>
-                  <div className="px-2 py-1 rounded-md border text-xs font-mono-tabular font-bold shrink-0"
+                  <div className="px-2.5 py-1 rounded-md border text-xs font-mono-tabular font-bold shrink-0 flex items-center gap-1.5"
                     style={{ backgroundColor: 'var(--bg-primary)', borderColor: 'var(--border-subtle)', color: 'var(--text-primary)' }}>
-                    {dayProgressPercent} <span className="text-[9px] font-normal" style={{ color: 'var(--text-secondary)' }}>DONE</span>
+                    <Bike className="w-3.5 h-3.5 text-emerald-400" />
+                    <span>{bikingScore}/100</span>
                   </div>
                 </div>
 
-                <div className="my-4">
-                  <div className="relative flex items-center justify-between text-xs font-mono-tabular mb-2">
+                <div className="my-4 space-y-3">
+                  <div className="flex items-center justify-between p-3 rounded-lg border text-xs"
+                    style={{ backgroundColor: 'var(--bg-primary)', borderColor: 'var(--border-subtle)' }}>
+                    <div>
+                      <div className="font-semibold text-white">{bikingRatingText}</div>
+                      <div className="text-[10px] mt-0.5" style={{ color: 'var(--text-secondary)' }}>
+                        Evaluated from temp, wind & rain factors
+                      </div>
+                    </div>
+                    <div className="w-12 h-12 rounded-full border flex items-center justify-center font-mono-tabular font-bold text-sm"
+                      style={{ backgroundColor: 'var(--bg-elevated)', borderColor: 'var(--border-subtle)' }}>
+                      {bikingScore}%
+                    </div>
+                  </div>
+
+                  <div className="relative h-2 rounded-full overflow-hidden" style={{ backgroundColor: 'var(--bg-elevated)' }}>
+                    <div className="h-full rounded-full bg-emerald-400 transition-all duration-500" style={{ width: `${bikingScore}%` }} />
+                  </div>
+                </div>
+
+                <div>
+                  <span className="text-[10px] uppercase tracking-[0.15em] block mb-2" style={{ color: 'var(--text-secondary)' }}>
+                    SOLAR EPHEMERIS
+                  </span>
+                  <div className="flex items-center justify-between p-2.5 rounded-lg border text-xs font-mono-tabular"
+                    style={{ backgroundColor: 'var(--bg-primary)', borderColor: 'var(--border-subtle)' }}>
                     <span className="flex items-center gap-1.5">
                       <Sunrise className="w-4 h-4 text-amber-400 shrink-0" />
                       {sunriseTime}
@@ -393,56 +462,6 @@ export default function App() {
                       {sunsetTime}
                       <Sunset className="w-4 h-4 text-indigo-400 shrink-0" />
                     </span>
-                  </div>
-
-                  <div className="relative h-1.5 rounded-full overflow-visible mb-4" style={{ backgroundColor: 'var(--bg-elevated)' }}>
-                    <div className="h-full rounded-full bg-current opacity-80" style={{ width: dayProgressPercent }} />
-                    <Plane className="w-4 h-4 absolute top-1/2 -translate-x-1/2 -translate-y-1/2 rotate-45" style={{ left: dayProgressPercent }} />
-                  </div>
-
-                  <div className="flex items-center justify-between p-2.5 rounded-lg border text-xs"
-                    style={{ backgroundColor: 'var(--bg-primary)', borderColor: 'var(--border-subtle)' }}>
-                    <div className="flex items-center gap-2.5">
-                      <div className="w-8 h-8 rounded-full border flex items-center justify-center shrink-0 overflow-hidden relative"
-                        style={{ backgroundColor: 'var(--bg-elevated)', borderColor: 'var(--border-subtle)' }}>
-                        <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-                          <circle cx="12" cy="12" r="9" className="text-zinc-700" fill="currentColor" fillOpacity="0.2" />
-                          <path
-                            d="M12 3a9 9 0 0 1 0 18z"
-                            fill="currentColor"
-                            className="text-zinc-200"
-                            transform={`rotate(${moonData.phase * 360} 12 12)`}
-                          />
-                        </svg>
-                      </div>
-                      <div>
-                        <div className="font-semibold">{moonData.name}</div>
-                        <div className="text-[10px]" style={{ color: 'var(--text-secondary)' }}>Lunar Age: {moonData.ageDays} days</div>
-                      </div>
-                    </div>
-                    <div className="text-right font-mono-tabular">
-                      <div className="font-bold text-zinc-200">{moonData.illumination}%</div>
-                      <div className="text-[9px]" style={{ color: 'var(--text-secondary)' }}>Illumination</div>
-                    </div>
-                  </div>
-                </div>
-
-                <div>
-                  <span className="text-[10px] uppercase tracking-[0.15em] block mb-2" style={{ color: 'var(--text-secondary)' }}>
-                    NEXT 4 HOURS · TEMP
-                  </span>
-                  <div className="grid grid-cols-4 gap-1.5 sm:gap-2 text-center">
-                    {hourlyForecast.slice(1, 5).map((slot, idx) => (
-                      <div key={idx} className="p-2 rounded-lg border font-mono-tabular"
-                        style={{ backgroundColor: 'var(--bg-primary)', borderColor: 'var(--border-subtle)' }}>
-                        <div className="text-[9px] sm:text-[10px]" style={{ color: 'var(--text-secondary)' }}>
-                          {slot.time}
-                        </div>
-                        <div className="text-xs sm:text-sm font-semibold mt-1">
-                          {Math.round(slot.temp)}°
-                        </div>
-                      </div>
-                    ))}
                   </div>
                 </div>
               </section>
@@ -599,79 +618,6 @@ export default function App() {
                 })}
               </div>
             </section>
-
-            {/* HOURLY SUNRISE & SUNSET TELEMETRY SECTION */}
-            <section className="rounded-xl border p-4 sm:p-6"
-              style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border-subtle)' }}>
-              <div className="flex flex-wrap items-center justify-between gap-3 mb-4 sm:mb-5">
-                <div>
-                  <span className="text-[10px] sm:text-[11px] uppercase tracking-[0.15em]" style={{ color: 'var(--text-secondary)' }}>
-                    SOLAR EPHEMERIS · 12-HOUR TWILIGHT OUTLOOK
-                  </span>
-                  <h2 className="text-base sm:text-lg font-semibold mt-0.5">
-                    Hourly Daylight & Solar Status
-                  </h2>
-                </div>
-
-                <div className="flex items-center gap-2 text-xs font-mono-tabular">
-                  <div className="px-2.5 py-1.5 rounded-lg border flex items-center gap-1.5"
-                    style={{ backgroundColor: 'var(--bg-primary)', borderColor: 'var(--border-subtle)' }}>
-                    <Sunrise className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-400 shrink-0" />
-                    <span style={{ color: 'var(--text-secondary)' }}>RISE: </span>
-                    <span className="font-semibold">{sunriseTime}</span>
-                  </div>
-                  <div className="px-2.5 py-1.5 rounded-lg border flex items-center gap-1.5"
-                    style={{ backgroundColor: 'var(--bg-primary)', borderColor: 'var(--border-subtle)' }}>
-                    <Sunset className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-indigo-400 shrink-0" />
-                    <span style={{ color: 'var(--text-secondary)' }}>SET: </span>
-                    <span className="font-semibold">{sunsetTime}</span>
-                  </div>
-                </div>
-              </div>
-
-              <div className="flex sm:grid grid-cols-none sm:grid-cols-6 lg:grid-cols-12 gap-2 overflow-x-auto pb-2 sm:pb-0 scrollbar-none">
-                {hourlyForecast.map((slot, idx) => {
-                  const isDaytime = slot.isDay;
-                  return (
-                    <div
-                      key={idx}
-                      className="rounded-lg border p-2.5 flex flex-col justify-between items-center text-center shrink-0 w-[84px] sm:w-auto overflow-hidden"
-                      style={{
-                        backgroundColor: 'var(--bg-primary)',
-                        borderColor: slot.isNow ? 'var(--text-secondary)' : 'var(--border-subtle)'
-                      }}
-                    >
-                      <span className="text-[9px] sm:text-[10px] font-semibold tracking-wider truncate w-full"
-                        style={{ color: slot.isNow ? 'var(--text-primary)' : 'var(--text-secondary)' }}>
-                        {slot.isNow ? 'NOW' : slot.time}
-                      </span>
-
-                      <div className="w-9 h-9 sm:w-10 sm:h-10 my-2 rounded-full border flex items-center justify-center shrink-0"
-                        style={{ backgroundColor: 'var(--bg-elevated)', borderColor: 'var(--border-subtle)' }}>
-                        {isDaytime ? (
-                          <Sun className="w-4 h-4 text-amber-400" />
-                        ) : (
-                          <Moon className="w-4 h-4 text-indigo-400" />
-                        )}
-                      </div>
-
-                      <div className="space-y-0.5 w-full truncate">
-                        <div className={`text-[10px] sm:text-[11px] font-bold truncate ${isDaytime ? 'text-amber-400' : 'text-indigo-400'}`}>
-                          {isDaytime ? 'DAY' : 'NIGHT'}
-                        </div>
-                        <div className="text-[8px] sm:text-[9px] truncate" style={{ color: 'var(--text-secondary)' }}>
-                          {isDaytime ? 'Active' : 'Twilight'}
-                        </div>
-                        <div className="text-[10px] pt-1 border-t mt-1 font-medium"
-                          style={{ borderColor: 'var(--border-subtle)' }}>
-                          {Math.round(slot.temp)}°
-                        </div>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </section>
           </div>
         )}
       </div>
@@ -685,7 +631,7 @@ export default function App() {
         <span>Live telemetry via Open-Meteo · Hosted on Render</span>
       </footer>
 
-      {/* SETTINGS DRAWER WITH POP-IN ANIMATION, SHORTER WHITE TOGGLES & ABOUT ME */}
+      {/* SETTINGS DRAWER */}
       {settingsOpen && (
         <div className="fixed inset-0 z-50 flex justify-end bg-black/70 backdrop-blur-xs">
           <div className="w-full max-w-sm h-full border-l p-6 flex flex-col justify-between overflow-y-auto animate-slide-in"
@@ -723,7 +669,6 @@ export default function App() {
                         Pure black cockpit theme
                       </div>
                     </div>
-                    {/* Shorter, White Toggle Switch */}
                     <button
                       onClick={() => setDarkMode(!darkMode)}
                       className={`w-10 h-5 rounded-full p-0.5 transition cursor-pointer ${darkMode ? 'bg-white' : 'bg-zinc-700'}`}
@@ -739,7 +684,6 @@ export default function App() {
                         Aviation standard knots
                       </div>
                     </div>
-                    {/* Shorter, White Toggle Switch */}
                     <button
                       onClick={() => setUseKnots(!useKnots)}
                       className={`w-10 h-5 rounded-full p-0.5 transition cursor-pointer ${useKnots ? 'bg-white' : 'bg-zinc-700'}`}
@@ -755,7 +699,6 @@ export default function App() {
                         Display coded metar string
                       </div>
                     </div>
-                    {/* Shorter, White Toggle Switch */}
                     <button
                       onClick={() => setShowMetar(!showMetar)}
                       className={`w-10 h-5 rounded-full p-0.5 transition cursor-pointer ${showMetar ? 'bg-white' : 'bg-zinc-700'}`}
@@ -765,7 +708,6 @@ export default function App() {
                   </div>
                 </div>
 
-                {/* ABOUT ME SECTION */}
                 <div className="pt-4 border-t" style={{ borderColor: 'var(--border-subtle)' }}>
                   <span className="text-[10px] uppercase tracking-[0.2em] block mb-3" style={{ color: 'var(--text-secondary)' }}>
                     ABOUT THE CREATOR
@@ -797,7 +739,7 @@ export default function App() {
             </div>
 
             <div className="pt-4 border-t text-xs" style={{ borderColor: 'var(--border-subtle)', color: 'var(--text-secondary)' }}>
-              AMWeather v1.12 · Render Static Build Ready
+              AMWeather v1.13 · Render Static Build Ready
             </div>
           </div>
         </div>
