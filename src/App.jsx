@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import {
   Plane, Search, MapPin, Droplets, Gauge, CloudRain, Wind,
-  Settings, X, Sun, Moon, Navigation, Compass, Sunrise, Sunset, Radio
+  Settings, X, Sun, Moon, Navigation, Compass, Sunrise, Sunset, Radio, CloudSun
 } from 'lucide-react';
 
 export default function App() {
@@ -193,7 +193,12 @@ export default function App() {
         {/* TOP BAR */}
         <header className="flex items-center justify-between pb-4 sm:pb-5 border-b gap-2 px-2" style={{ borderColor: 'var(--border-subtle)' }}>
           <div className="flex items-center gap-2.5">
-            <Plane className="w-5 h-5 sm:w-6 sm:h-6 -rotate-45" />
+            {/* Composite Weather + Aviation Logo */}
+            <div className="relative flex items-center justify-center w-8 h-8 rounded-lg border bg-zinc-900/50 shrink-0"
+              style={{ borderColor: 'var(--border-subtle)' }}>
+              <CloudSun className="w-4 h-4 text-sky-400 absolute -top-1 -right-1" />
+              <Plane className="w-4 h-4 -rotate-45 text-white" />
+            </div>
             <span className="font-bold text-lg sm:text-xl tracking-tight" style={{ fontFamily: 'Inter, sans-serif' }}>
               AMWeather
             </span>
@@ -761,7 +766,7 @@ export default function App() {
             </div>
 
             <div className="pt-4 border-t text-xs" style={{ borderColor: 'var(--border-subtle)', color: 'var(--text-secondary)' }}>
-              AMWeather v1.10 · Render Static Build Ready
+              AMWeather v1.11 · Render Static Build Ready
             </div>
           </div>
         </div>
