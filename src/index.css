@@ -1,0 +1,47 @@
+@import "tailwindcss";
+
+:root {
+  --bg-primary: #000000;
+  --bg-card: #0A0C10;
+  --bg-elevated: #12151C;
+  --border-subtle: #1C2029;
+  --text-primary: #FFFFFF;
+  --text-secondary: #8A93A6;
+  --accent: #FFFFFF;
+}
+
+.light-theme {
+  --bg-primary: #F4F6F9;
+  --bg-card: #FFFFFF;
+  --bg-elevated: #E9EDF4;
+  --border-subtle: #DCE1EB;
+  --text-primary: #0B0E14;
+  --text-secondary: #5A6478;
+  --accent: #0B0E14;
+}
+
+/* Base body and general text use JetBrains Mono */
+body, p, span, button, input, label, div {
+  font-family: 'JetBrains Mono', monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+body {
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  transition: background-color 0.2s ease, color 0.2s ease;
+  margin: 0;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Headings use clean Inter sans-serif */
+h1, h2, h3, h4, h5, h6 {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  letter-spacing: -0.025em;
+  font-variant-numeric: normal;
+}
+
+.font-mono-tabular {
+  font-variant-numeric: tabular-nums;
+  font-family: 'JetBrains Mono', monospace;
+}
