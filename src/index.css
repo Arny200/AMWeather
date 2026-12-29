@@ -23,6 +23,8 @@
 html {
   scrollbar-width: none;
   -ms-overflow-style: none;
+  scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
 }
 html::-webkit-scrollbar {
   display: none;
@@ -36,20 +38,47 @@ body, p, span, button, input, label, div {
 body {
   background-color: var(--bg-primary);
   color: var(--text-primary);
-  transition: background-color 0.2s ease, color 0.2s ease;
+  transition: background-color 0.25s ease, color 0.25s ease;
   margin: 0;
   -webkit-font-smoothing: antialiased;
+  overflow-y: scroll;
 }
 
-h1, h2, h3, h4, h5, h6 {
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-  letter-spacing: -0.025em;
+h1, h2, h3, h4, h5, h6, .font-display-condensed {
+  font-family: 'Anton', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  font-weight: 400;
+  line-height: 1.05;
   font-variant-numeric: normal;
 }
 
 .font-mono-tabular {
   font-variant-numeric: tabular-nums;
   font-family: 'JetBrains Mono', monospace;
+}
+
+@keyframes panelFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-panel {
+  animation: panelFadeUp 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.telemetry-card {
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, background-color 0.25s ease;
+}
+
+.telemetry-card:hover {
+  transform: translateY(-2px);
 }
 
 @keyframes slideInRight {
@@ -64,5 +93,5 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .animate-slide-in {
-  animation: slideInRight 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: slideInRight 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
