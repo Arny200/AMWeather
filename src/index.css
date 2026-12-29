@@ -8,7 +8,8 @@
   --text-primary: #FFFFFF;
   --text-secondary: #8A93A6;
   --accent: #FFFFFF;
-  --stroke-outline: rgba(255, 255, 255, 0.72);
+  --stroke-outline: rgba(255, 255, 255, 0.92);
+  --outline-fill: rgba(255, 255, 255, 0.08);
 }
 
 .light-theme {
@@ -19,7 +20,8 @@
   --text-primary: #0B0E14;
   --text-secondary: #5A6478;
   --accent: #0B0E14;
-  --stroke-outline: rgba(11, 14, 20, 0.72);
+  --stroke-outline: rgba(11, 14, 20, 0.9);
+  --outline-fill: rgba(11, 14, 20, 0.06);
 }
 
 html {
@@ -56,16 +58,17 @@ h1, h2, h3, h4, h5, h6, .font-display-condensed {
   font-variant-numeric: normal;
 }
 
-/* Outlined (hollow) condensed display font */
+/* Easier-to-read outlined condensed display font */
 .font-display-outline {
   font-family: 'Anton', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.055em;
   text-transform: uppercase;
   font-weight: 400;
-  line-height: 1.05;
+  line-height: 1.1;
   font-variant-numeric: normal;
-  color: transparent;
-  -webkit-text-stroke: 1.25px var(--stroke-outline);
+  color: var(--outline-fill);
+  -webkit-text-stroke: 1.45px var(--stroke-outline);
+  paint-order: stroke fill;
 }
 
 .font-mono-tabular {
@@ -91,6 +94,7 @@ h1, h2, h3, h4, h5, h6, .font-display-condensed {
 /* Smooth hover zoom on interactive & telemetry elements */
 .hover-zoom {
   transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, background-color 0.25s ease, box-shadow 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
 }
 
 .hover-zoom:hover {
@@ -99,10 +103,12 @@ h1, h2, h3, h4, h5, h6, .font-display-condensed {
 
 .telemetry-card {
   transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, background-color 0.25s ease;
+  will-change: transform;
+  transform-origin: center center;
 }
 
 .telemetry-card:hover {
-  transform: scale(1.015) translateY(-2px);
+  transform: scale(1.015);
 }
 
 /* Slower slide-in animation for settings menu */

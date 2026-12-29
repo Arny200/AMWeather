@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import {
   Plane, Search, MapPin, Droplets, Gauge, CloudRain, Wind,
-  Settings, X, Sun, Moon, Navigation, Compass, Sunrise, Sunset, Radio, CloudSun, ExternalLink, User, Bike
+  Settings, X, Sun, Moon, Navigation, Compass, Sunrise, Sunset, Radio, CloudSun, ExternalLink, User, Bike, Thermometer
 } from 'lucide-react';
 
 export default function App() {
@@ -275,6 +275,13 @@ export default function App() {
   const peakWindKmh = hourlyForecast.reduce((max, h) => Math.max(max, h.windSpeedKmh), 0);
   const peakGustKmh = hourlyForecast.reduce((max, h) => Math.max(max, h.windGustsKmh), 0);
 
+  const tempValues12h = hourlyForecast.map((h) => h.temp).filter((t) => typeof t === 'number');
+  const peakTemp12h = tempValues12h.length ? Math.round(Math.max(...tempValues12h)) : '--';
+  const lowTemp12h = tempValues12h.length ? Math.round(Math.min(...tempValues12h)) : '--';
+  const minTempBar = tempValues12h.length ? Math.min(...tempValues12h) - 2 : 0;
+  const maxTempBar = tempValues12h.length ? Math.max(...tempValues12h) + 2 : 20;
+  const tempSpan = Math.max(1, maxTempBar - minTempBar);
+
   const sunriseIso = weather?.daily?.sunrise?.[0];
   const sunsetIso = weather?.daily?.sunset?.[0];
   const sunriseTime = sunriseIso?.split('T')[1] || '08:22';
@@ -415,10 +422,10 @@ export default function App() {
                 style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border-subtle)' }}>
                 <div className="flex items-start justify-between">
                   <div>
-                    <span className="text-[10px] sm:text-[11px] uppercase tracking-[0.15em]" style={{ color: 'var(--text-secondary)' }}>
+                    <span className="font-display-outline text-xs tracking-widest block">
                       RIGHT NOW · STATION REPORT
                     </span>
-                    <h2 className="text-xl sm:text-2xl mt-1">{location.name}</h2>
+                    <h2 className="text-xl sm:text-2xl mt-0.5">{location.name}</h2>
                   </div>
                   <Plane className="w-5 h-5 opacity-60 shrink-0" />
                 </div>
@@ -733,6 +740,80 @@ export default function App() {
                 })}
               </div>
             </section>
+
+            {/* HOURLY TEMPERATURE FORECAST SECTION (MATCHING HOURLY RAIN UI) */}
+            <section className="telemetry-card rounded-xl border p-4 sm:p-6 animate-panel"
+              style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border-subtle)', animationDelay: '0.28s' }}>
+              <div className="flex flex-wrap items-center justify-between gap-3 mb-4 sm:mb-5">
+                <div>
+                  <span className="font-display-outline text-xs tracking-widest block">
+                    THERMAL PROFILE · 12-HOUR OUTLOOK
+                  </span>
+                  <h2 className="text-xl sm:text-2xl mt-0.5">
+                    Hourly Temperature Forecast
+                  </h2>
+                </div>
+
+                <div className="flex items-center gap-2 text-xs font-mono-tabular">
+                  <div className="hover-zoom px-2.5 py-1.5 rounded-lg border"
+                    style={{ backgroundColor: 'var(--bg-primary)', borderColor: 'var(--border-subtle)' }}>
+                    <span style={{ color: 'var(--text-secondary)' }}>PEAK: </span>
+                    <span className="text-amber-400 font-semibold">{peakTemp12h}°</span>
+                  </div>
+                  <div className="hover-zoom px-2.5 py-1.5 rounded-lg border"
+                    style={{ backgroundColor: 'var(--bg-primary)', borderColor: 'var(--border-subtle)' }}>
+                    <span style={{ color: 'var(--text-secondary)' }}>LOW: </span>
+                    <span className="text-sky-400 font-semibold">{lowTemp12h}°</span>
+                  </div>
+                  <Thermometer className="w-5 h-5 opacity-60 hidden sm:block" />
+                </div>
+              </div>
+
+              <div className="flex sm:grid grid-cols-none sm:grid-cols-6 lg:grid-cols-12 gap-2 overflow-x-auto pb-2 sm:pb-0 scrollbar-none">
+                {hourlyForecast.map((slot, idx) => {
+                  const rawPct = typeof slot.temp === 'number'
+                    ? Math.round(((slot.temp - minTempBar) / tempSpan) * 100)
+                    : 20;
+                  const barHeight = Math.max(12, Math.min(100, rawPct));
+                  return (
+                    <div
+                      key={idx}
+                      className="hover-zoom rounded-lg border p-2.5 sm:p-3 flex flex-col justify-between items-center text-center shrink-0 w-[84px] sm:w-auto"
+                      style={{
+                        backgroundColor: 'var(--bg-primary)',
+                        borderColor: slot.isNow ? 'var(--text-secondary)' : 'var(--border-subtle)'
+                      }}
+                    >
+                      <span className="text-[9px] sm:text-[10px] font-semibold tracking-wider truncate w-full"
+                        style={{ color: slot.isNow ? 'var(--text-primary)' : 'var(--text-secondary)' }}>
+                        {slot.isNow ? 'NOW' : slot.time}
+                      </span>
+
+                      <div className="w-2.5 h-14 sm:h-16 my-2.5 sm:my-3 rounded-full flex items-end overflow-hidden p-0.5"
+                        style={{ backgroundColor: 'var(--bg-elevated)' }}>
+                        <div
+                          className="w-full rounded-full transition-all duration-500 bg-amber-400"
+                          style={{ height: `${barHeight}%` }}
+                        />
+                      </div>
+
+                      <div className="space-y-0.5 w-full">
+                        <div className="text-xs font-bold truncate">
+                          {Math.round(slot.temp)}°
+                        </div>
+                        <div className="text-[9px] sm:text-[10px] truncate" style={{ color: 'var(--text-secondary)' }}>
+                          {slot.isDay ? 'Daylight' : 'Night'}
+                        </div>
+                        <div className="text-[10px] sm:text-[11px] pt-1 border-t mt-1 font-medium"
+                          style={{ borderColor: 'var(--border-subtle)', color: 'var(--text-secondary)' }}>
+                          {slot.rainProb}% rain
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
           </div>
         )}
       </div>
@@ -793,9 +874,9 @@ export default function App() {
                     </div>
                     <button
                       onClick={() => setDarkMode(!darkMode)}
-                      className={`hover-zoom w-10 h-5 rounded-full p-0.5 transition-colors duration-200 cursor-pointer ${darkMode ? 'bg-white' : 'bg-zinc-700'}`}
+                      className={`hover-zoom w-8 h-5 rounded-full p-0.5 transition-colors duration-200 cursor-pointer ${darkMode ? 'bg-white' : 'bg-zinc-700'}`}
                     >
-                      <div className={`w-4 h-4 rounded-full transition-transform duration-200 ${darkMode ? 'translate-x-5 bg-black' : 'translate-x-0 bg-white'}`} />
+                      <div className={`w-4 h-4 rounded-full transition-transform duration-200 ${darkMode ? 'translate-x-3 bg-black' : 'translate-x-0 bg-white'}`} />
                     </button>
                   </div>
 
@@ -808,9 +889,9 @@ export default function App() {
                     </div>
                     <button
                       onClick={() => setUseKnots(!useKnots)}
-                      className={`hover-zoom w-10 h-5 rounded-full p-0.5 transition-colors duration-200 cursor-pointer ${useKnots ? 'bg-white' : 'bg-zinc-700'}`}
+                      className={`hover-zoom w-8 h-5 rounded-full p-0.5 transition-colors duration-200 cursor-pointer ${useKnots ? 'bg-white' : 'bg-zinc-700'}`}
                     >
-                      <div className={`w-4 h-4 rounded-full transition-transform duration-200 ${useKnots ? 'translate-x-5 bg-black' : 'translate-x-0 bg-white'}`} />
+                      <div className={`w-4 h-4 rounded-full transition-transform duration-200 ${useKnots ? 'translate-x-3 bg-black' : 'translate-x-0 bg-white'}`} />
                     </button>
                   </div>
 
@@ -823,9 +904,9 @@ export default function App() {
                     </div>
                     <button
                       onClick={() => setShowMetar(!showMetar)}
-                      className={`hover-zoom w-10 h-5 rounded-full p-0.5 transition-colors duration-200 cursor-pointer ${showMetar ? 'bg-white' : 'bg-zinc-700'}`}
+                      className={`hover-zoom w-8 h-5 rounded-full p-0.5 transition-colors duration-200 cursor-pointer ${showMetar ? 'bg-white' : 'bg-zinc-700'}`}
                     >
-                      <div className={`w-4 h-4 rounded-full transition-transform duration-200 ${showMetar ? 'translate-x-5 bg-black' : 'translate-x-0 bg-white'}`} />
+                      <div className={`w-4 h-4 rounded-full transition-transform duration-200 ${showMetar ? 'translate-x-3 bg-black' : 'translate-x-0 bg-white'}`} />
                     </button>
                   </div>
                 </div>
@@ -863,7 +944,7 @@ export default function App() {
             </div>
 
             <div className="pt-4 border-t text-xs" style={{ borderColor: 'var(--border-subtle)', color: 'var(--text-secondary)' }}>
-              AMWeather v1.17 · Render Static Build Ready
+              AMWeather v1.18 · Render Static Build Ready
             </div>
           </div>
         </div>
