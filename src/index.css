@@ -8,6 +8,7 @@
   --text-primary: #FFFFFF;
   --text-secondary: #8A93A6;
   --accent: #FFFFFF;
+  --stroke-outline: rgba(255, 255, 255, 0.72);
 }
 
 .light-theme {
@@ -18,6 +19,7 @@
   --text-primary: #0B0E14;
   --text-secondary: #5A6478;
   --accent: #0B0E14;
+  --stroke-outline: rgba(11, 14, 20, 0.72);
 }
 
 html {
@@ -44,6 +46,7 @@ body {
   overflow-y: scroll;
 }
 
+/* Filled condensed display font */
 h1, h2, h3, h4, h5, h6, .font-display-condensed {
   font-family: 'Anton', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
   letter-spacing: 0.03em;
@@ -51,6 +54,18 @@ h1, h2, h3, h4, h5, h6, .font-display-condensed {
   font-weight: 400;
   line-height: 1.05;
   font-variant-numeric: normal;
+}
+
+/* Outlined (hollow) condensed display font */
+.font-display-outline {
+  font-family: 'Anton', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  font-weight: 400;
+  line-height: 1.05;
+  font-variant-numeric: normal;
+  color: transparent;
+  -webkit-text-stroke: 1.25px var(--stroke-outline);
 }
 
 .font-mono-tabular {
@@ -70,18 +85,28 @@ h1, h2, h3, h4, h5, h6, .font-display-condensed {
 }
 
 .animate-panel {
-  animation: panelFadeUp 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: panelFadeUp 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Smooth hover zoom on interactive & telemetry elements */
+.hover-zoom {
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, background-color 0.25s ease, box-shadow 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.hover-zoom:hover {
+  transform: scale(1.025);
 }
 
 .telemetry-card {
-  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, background-color 0.25s ease;
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, background-color 0.25s ease;
 }
 
 .telemetry-card:hover {
-  transform: translateY(-2px);
+  transform: scale(1.015) translateY(-2px);
 }
 
-@keyframes slideInRight {
+/* Slower slide-in animation for settings menu */
+@keyframes slideInRightSlow {
   from {
     transform: translateX(100%);
     opacity: 0;
@@ -92,6 +117,40 @@ h1, h2, h3, h4, h5, h6, .font-display-condensed {
   }
 }
 
-.animate-slide-in {
-  animation: slideInRight 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+.animate-slide-in-slow {
+  animation: slideInRightSlow 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Smooth slide-out animation when closing settings menu */
+@keyframes slideOutRight {
+  from {
+    transform: translateX(0);
+    opacity: 1;
+  }
+  to {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+}
+
+.animate-slide-out {
+  animation: slideOutRight 0.38s cubic-bezier(0.32, 0.72, 0, 1) forwards;
+}
+
+@keyframes backdropFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes backdropFadeOut {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+.backdrop-enter {
+  animation: backdropFadeIn 0.45s ease forwards;
+}
+
+.backdrop-exit {
+  animation: backdropFadeOut 0.38s ease forwards;
 }

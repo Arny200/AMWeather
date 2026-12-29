@@ -9,12 +9,27 @@ export default function App() {
   const [useKnots, setUseKnots] = useState(true);
   const [showMetar, setShowMetar] = useState(true);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [settingsClosing, setSettingsClosing] = useState(false);
 
   const [query, setQuery] = useState('');
   const [location, setLocation] = useState({ name: 'Cork / EICK', lat: 51.8413, lon: -8.4911, country: 'Ireland' });
   const [weather, setWeather] = useState(null);
   const [loading, setLoading] = useState(true);
   const [timeStr, setTimeStr] = useState('');
+
+  const openSettingsDrawer = () => {
+    setSettingsClosing(false);
+    setSettingsOpen(true);
+  };
+
+  const closeSettingsDrawer = () => {
+    if (settingsClosing) return;
+    setSettingsClosing(true);
+    setTimeout(() => {
+      setSettingsOpen(false);
+      setSettingsClosing(false);
+    }, 360);
+  };
 
   useEffect(() => {
     const root = document.documentElement;
@@ -64,7 +79,6 @@ export default function App() {
     const onWheel = (e) => {
       if (settingsOpen) return;
       if (e.ctrlKey || e.metaKey) return;
-      // Allow native horizontal scroll inside hourly forecast strips
       const horizontalStrip = e.target.closest('.overflow-x-auto');
       if (horizontalStrip && horizontalStrip.scrollWidth > horizontalStrip.clientWidth && Math.abs(e.deltaX) > Math.abs(e.deltaY)) {
         return;
@@ -290,8 +304,8 @@ export default function App() {
       <div>
         {/* TOP BAR */}
         <header className="flex items-center justify-between pb-4 sm:pb-5 border-b gap-2 px-2 animate-panel" style={{ borderColor: 'var(--border-subtle)' }}>
-          <div className="flex items-center gap-2.5">
-            <div className="relative flex items-center justify-center w-8 h-8 rounded-lg border bg-zinc-900/50 shrink-0 transition-transform duration-300 hover:scale-105"
+          <div className="flex items-center gap-2.5 hover-zoom cursor-default">
+            <div className="relative flex items-center justify-center w-8 h-8 rounded-lg border bg-zinc-900/50 shrink-0"
               style={{ borderColor: 'var(--border-subtle)' }}>
               <CloudSun className="w-4 h-4 text-sky-400 absolute -top-1 -right-1" />
               <Plane className="w-4 h-4 -rotate-45 text-white" />
@@ -301,15 +315,15 @@ export default function App() {
             </span>
           </div>
 
-          <div className="hidden md:flex flex-col items-center">
+          <div className="hidden md:flex flex-col items-center hover-zoom cursor-default">
             <span className="text-[10px] uppercase tracking-[0.2em]" style={{ color: 'var(--text-secondary)' }}>
               ATMOSPHERIC TELEMETRY
             </span>
-            <span className="font-display-condensed text-lg tracking-wider">{location.name}</span>
+            <span className="font-display-outline text-xl tracking-wider">{location.name}</span>
           </div>
 
           <div className="flex items-center gap-2 sm:gap-3">
-            <div className="flex items-center gap-1.5 px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-full border text-xs font-mono-tabular"
+            <div className="hover-zoom flex items-center gap-1.5 px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-full border text-xs font-mono-tabular"
               style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border-subtle)' }}>
               <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0" />
               <span>{timeStr}</span>
@@ -317,9 +331,9 @@ export default function App() {
             </div>
 
             <button
-              onClick={() => setSettingsOpen(true)}
+              onClick={openSettingsDrawer}
               aria-label="Open settings"
-              className="p-2 sm:p-2.5 rounded-full border transition-all duration-200 hover:scale-105 hover:opacity-90 cursor-pointer"
+              className="hover-zoom p-2 sm:p-2.5 rounded-full border hover:opacity-90 cursor-pointer"
               style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border-subtle)' }}
             >
               <Settings className="w-4 h-4" />
@@ -331,7 +345,7 @@ export default function App() {
         <div className="flex flex-col gap-3 my-4 px-2 animate-panel" style={{ animationDelay: '0.06s' }}>
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
             <form onSubmit={handleSearch} className="flex items-center gap-2 w-full sm:max-w-md">
-              <div className="relative flex-1">
+              <div className="relative flex-1 hover-zoom">
                 <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2" style={{ color: 'var(--text-secondary)' }} />
                 <input
                   type="text"
@@ -348,7 +362,7 @@ export default function App() {
               </div>
               <button
                 type="submit"
-                className="px-4 py-2 rounded-lg border text-xs uppercase tracking-wider font-medium cursor-pointer shrink-0 transition-transform duration-200 hover:scale-[1.02] active:scale-[0.98]"
+                className="hover-zoom px-4 py-2 rounded-lg border text-xs uppercase tracking-wider font-medium cursor-pointer shrink-0 active:scale-[0.98]"
                 style={{ backgroundColor: 'var(--bg-elevated)', borderColor: 'var(--border-subtle)' }}
               >
                 Locate
@@ -356,12 +370,12 @@ export default function App() {
             </form>
 
             <div className="flex items-center justify-between sm:justify-end gap-2 text-xs font-mono-tabular">
-              <span className="px-2.5 py-1.5 rounded-md border flex items-center gap-1.5 truncate"
+              <span className="hover-zoom px-2.5 py-1.5 rounded-md border flex items-center gap-1.5 truncate"
                 style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border-subtle)' }}>
                 <MapPin className="w-3.5 h-3.5 shrink-0" style={{ color: 'var(--text-secondary)' }} />
                 <span className="truncate">{location.lat.toFixed(1)}°N, {Math.abs(location.lon).toFixed(1)}°{location.lon >= 0 ? 'E' : 'W'}</span>
               </span>
-              <span className="px-2.5 py-1.5 rounded-md border font-semibold shrink-0"
+              <span className="hover-zoom px-2.5 py-1.5 rounded-md border font-semibold shrink-0"
                 style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border-subtle)' }}>
                 RULES: <span className="text-emerald-400">{flightCategory}</span>
               </span>
@@ -377,7 +391,7 @@ export default function App() {
                   <strong className="font-semibold">{location.name}:</strong> Currently {Math.round(current.temperature_2m)}°C with {getConditionText(current.weather_code).toLowerCase()}. Winds at {formatWind(current.wind_speed_10m)}.
                 </span>
               </div>
-              <div className="flex items-center gap-1.5 px-2 py-0.5 rounded border font-mono-tabular text-[11px] shrink-0"
+              <div className="hover-zoom flex items-center gap-1.5 px-2 py-0.5 rounded border font-mono-tabular text-[11px] shrink-0"
                 style={{ backgroundColor: 'var(--bg-primary)', borderColor: 'var(--border-subtle)' }}>
                 <Bike className="w-3.5 h-3.5 text-emerald-400" />
                 <span style={{ color: 'var(--text-secondary)' }}>BIKE:</span>
@@ -422,15 +436,15 @@ export default function App() {
                 </div>
 
                 <div className="grid grid-cols-3 gap-2 sm:gap-3 pt-4 border-t text-xs" style={{ borderColor: 'var(--border-subtle)' }}>
-                  <div>
+                  <div className="hover-zoom rounded p-1 -m-1">
                     <span className="block text-[9px] sm:text-[10px] uppercase tracking-wider" style={{ color: 'var(--text-secondary)' }}>WIND</span>
                     <span className="font-mono-tabular font-semibold text-xs sm:text-sm mt-0.5 block">{formatWind(current.wind_speed_10m)}</span>
                   </div>
-                  <div>
+                  <div className="hover-zoom rounded p-1 -m-1">
                     <span className="block text-[9px] sm:text-[10px] uppercase tracking-wider" style={{ color: 'var(--text-secondary)' }}>VISIBILITY</span>
                     <span className="font-mono-tabular font-semibold text-xs sm:text-sm mt-0.5 block">{visibilityKm} km</span>
                   </div>
-                  <div>
+                  <div className="hover-zoom rounded p-1 -m-1">
                     <span className="block text-[9px] sm:text-[10px] uppercase tracking-wider" style={{ color: 'var(--text-secondary)' }}>QNH / PRESS</span>
                     <span className="font-mono-tabular font-semibold text-xs sm:text-sm mt-0.5 block">{Math.round(current.surface_pressure)} hPa</span>
                   </div>
@@ -441,16 +455,16 @@ export default function App() {
                 style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border-subtle)' }}>
                 <div className="flex items-center justify-between">
                   <div>
-                    <span className="text-[10px] sm:text-[11px] uppercase tracking-[0.15em]" style={{ color: 'var(--text-secondary)' }}>
+                    <span className="font-display-outline text-xs tracking-widest block">
                       AIRSPACE CONDITIONS
                     </span>
-                    <h2 className="text-xl sm:text-2xl mt-1">Flight Telemetry</h2>
+                    <h2 className="text-xl sm:text-2xl mt-0.5">Flight Telemetry</h2>
                   </div>
                   <Compass className="w-5 h-5 opacity-60 shrink-0" />
                 </div>
 
                 <div className="space-y-2.5 sm:space-y-3 my-3 sm:my-4 text-xs">
-                  <div className="flex items-center justify-between p-2.5 sm:p-3 rounded-lg border transition-colors duration-200"
+                  <div className="hover-zoom flex items-center justify-between p-2.5 sm:p-3 rounded-lg border"
                     style={{ backgroundColor: 'var(--bg-primary)', borderColor: 'var(--border-subtle)' }}>
                     <span className="flex items-center gap-2" style={{ color: 'var(--text-secondary)' }}>
                       <Navigation className="w-4 h-4 shrink-0" /> Wind Vector
@@ -460,7 +474,7 @@ export default function App() {
                     </span>
                   </div>
 
-                  <div className="flex items-center justify-between p-2.5 sm:p-3 rounded-lg border transition-colors duration-200"
+                  <div className="hover-zoom flex items-center justify-between p-2.5 sm:p-3 rounded-lg border"
                     style={{ backgroundColor: 'var(--bg-primary)', borderColor: 'var(--border-subtle)' }}>
                     <span className="flex items-center gap-2" style={{ color: 'var(--text-secondary)' }}>
                       <Droplets className="w-4 h-4 shrink-0" /> Relative Humidity
@@ -468,7 +482,7 @@ export default function App() {
                     <span className="font-mono-tabular font-semibold">{current.relative_humidity_2m}%</span>
                   </div>
 
-                  <div className="flex items-center justify-between p-2.5 sm:p-3 rounded-lg border transition-colors duration-200"
+                  <div className="hover-zoom flex items-center justify-between p-2.5 sm:p-3 rounded-lg border"
                     style={{ backgroundColor: 'var(--bg-primary)', borderColor: 'var(--border-subtle)' }}>
                     <span className="flex items-center gap-2" style={{ color: 'var(--text-secondary)' }}>
                       <Gauge className="w-4 h-4 shrink-0" /> Altimeter Setting
@@ -480,7 +494,7 @@ export default function App() {
                 </div>
 
                 {showMetar && (
-                  <div className="p-2 sm:p-2.5 rounded border font-mono-tabular text-[10px] sm:text-[11px] truncate"
+                  <div className="hover-zoom p-2 sm:p-2.5 rounded border font-mono-tabular text-[10px] sm:text-[11px] truncate"
                     style={{ backgroundColor: 'var(--bg-primary)', borderColor: 'var(--border-subtle)', color: 'var(--text-secondary)' }}>
                     METAR AUTO {String(current.wind_direction_10m).padStart(3, '0')}{String(Math.round(current.wind_speed_10m * 0.539957)).padStart(2, '0')}KT 9999 {Math.round(current.temperature_2m)}/08 Q{Math.round(current.surface_pressure)}
                   </div>
@@ -492,12 +506,12 @@ export default function App() {
                 style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border-subtle)' }}>
                 <div className="flex items-start justify-between">
                   <div>
-                    <span className="text-[10px] sm:text-[11px] uppercase tracking-[0.15em]" style={{ color: 'var(--text-secondary)' }}>
+                    <span className="font-display-outline text-xs tracking-widest block">
                       DAYLIGHT & LUNAR LEG
                     </span>
-                    <h2 className="text-xl sm:text-2xl mt-1">Solar & Moon Ephemeris</h2>
+                    <h2 className="text-xl sm:text-2xl mt-0.5">Solar & Moon Ephemeris</h2>
                   </div>
-                  <div className="px-2 py-1 rounded-md border text-xs font-mono-tabular font-bold shrink-0"
+                  <div className="hover-zoom px-2 py-1 rounded-md border text-xs font-mono-tabular font-bold shrink-0"
                     style={{ backgroundColor: 'var(--bg-primary)', borderColor: 'var(--border-subtle)', color: 'var(--text-primary)' }}>
                     {dayProgressPercent} <span className="text-[9px] font-normal" style={{ color: 'var(--text-secondary)' }}>DONE</span>
                   </div>
@@ -520,7 +534,7 @@ export default function App() {
                     <Plane className="w-4 h-4 absolute top-1/2 -translate-x-1/2 -translate-y-1/2 rotate-45 transition-all duration-500" style={{ left: dayProgressPercent }} />
                   </div>
 
-                  <div className="flex items-center justify-between p-2.5 rounded-lg border text-xs"
+                  <div className="hover-zoom flex items-center justify-between p-2.5 rounded-lg border text-xs"
                     style={{ backgroundColor: 'var(--bg-primary)', borderColor: 'var(--border-subtle)' }}>
                     <div className="flex items-center gap-2.5">
                       <div className="w-8 h-8 rounded-full border flex items-center justify-center shrink-0 overflow-hidden relative"
@@ -553,7 +567,7 @@ export default function App() {
                   </span>
                   <div className="grid grid-cols-4 gap-1.5 sm:gap-2 text-center">
                     {hourlyForecast.slice(1, 5).map((slot, idx) => (
-                      <div key={idx} className="p-2 rounded-lg border font-mono-tabular transition-transform duration-200 hover:-translate-y-0.5"
+                      <div key={idx} className="hover-zoom p-2 rounded-lg border font-mono-tabular"
                         style={{ backgroundColor: 'var(--bg-primary)', borderColor: 'var(--border-subtle)' }}>
                         <div className="text-[9px] sm:text-[10px]" style={{ color: 'var(--text-secondary)' }}>
                           {slot.time}
@@ -573,23 +587,23 @@ export default function App() {
               style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border-subtle)', animationDelay: '0.18s' }}>
               <div className="flex flex-wrap items-center justify-between gap-3 mb-4 sm:mb-5">
                 <div>
-                  <span className="text-[10px] sm:text-[11px] uppercase tracking-[0.15em]" style={{ color: 'var(--text-secondary)' }}>
+                  <span className="font-display-outline text-xs tracking-widest block">
                     PRECIPITATION RADAR · 12-HOUR OUTLOOK
                   </span>
-                  <h2 className="text-xl sm:text-2xl mt-1">
+                  <h2 className="text-xl sm:text-2xl mt-0.5">
                     Hourly Rain Forecast
                   </h2>
                 </div>
 
                 <div className="flex items-center gap-2 text-xs font-mono-tabular">
-                  <div className="px-2.5 py-1.5 rounded-lg border"
+                  <div className="hover-zoom px-2.5 py-1.5 rounded-lg border"
                     style={{ backgroundColor: 'var(--bg-primary)', borderColor: 'var(--border-subtle)' }}>
                     <span style={{ color: 'var(--text-secondary)' }}>PEAK: </span>
                     <span className={peakRainProb >= 50 ? 'text-sky-400 font-semibold' : 'font-semibold'}>
                       {peakRainProb}%
                     </span>
                   </div>
-                  <div className="px-2.5 py-1.5 rounded-lg border"
+                  <div className="hover-zoom px-2.5 py-1.5 rounded-lg border"
                     style={{ backgroundColor: 'var(--bg-primary)', borderColor: 'var(--border-subtle)' }}>
                     <span style={{ color: 'var(--text-secondary)' }}>12H: </span>
                     <span className="font-semibold">{totalRain12h}mm</span>
@@ -604,7 +618,7 @@ export default function App() {
                   return (
                     <div
                       key={idx}
-                      className="rounded-lg border p-2.5 sm:p-3 flex flex-col justify-between items-center text-center shrink-0 w-[84px] sm:w-auto transition-transform duration-200 hover:-translate-y-0.5"
+                      className="hover-zoom rounded-lg border p-2.5 sm:p-3 flex flex-col justify-between items-center text-center shrink-0 w-[84px] sm:w-auto"
                       style={{
                         backgroundColor: 'var(--bg-primary)',
                         borderColor: slot.isNow ? 'var(--text-secondary)' : 'var(--border-subtle)'
@@ -646,23 +660,23 @@ export default function App() {
               style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border-subtle)', animationDelay: '0.24s' }}>
               <div className="flex flex-wrap items-center justify-between gap-3 mb-4 sm:mb-5">
                 <div>
-                  <span className="text-[10px] sm:text-[11px] uppercase tracking-[0.15em]" style={{ color: 'var(--text-secondary)' }}>
+                  <span className="font-display-outline text-xs tracking-widest block">
                     SURFACE WINDS · 12-HOUR VECTOR OUTLOOK
                   </span>
-                  <h2 className="text-xl sm:text-2xl mt-1">
+                  <h2 className="text-xl sm:text-2xl mt-0.5">
                     Hourly Wind Speed & Direction
                   </h2>
                 </div>
 
                 <div className="flex items-center gap-2 text-xs font-mono-tabular">
-                  <div className="px-2.5 py-1.5 rounded-lg border"
+                  <div className="hover-zoom px-2.5 py-1.5 rounded-lg border"
                     style={{ backgroundColor: 'var(--bg-primary)', borderColor: 'var(--border-subtle)' }}>
                     <span style={{ color: 'var(--text-secondary)' }}>PEAK: </span>
                     <span className={peakWindKmh >= 37 ? 'text-amber-400 font-semibold' : 'font-semibold'}>
                       {formatWind(peakWindKmh)}
                     </span>
                   </div>
-                  <div className="px-2.5 py-1.5 rounded-lg border"
+                  <div className="hover-zoom px-2.5 py-1.5 rounded-lg border"
                     style={{ backgroundColor: 'var(--bg-primary)', borderColor: 'var(--border-subtle)' }}>
                     <span style={{ color: 'var(--text-secondary)' }}>GUST: </span>
                     <span className="font-semibold">{formatWind(peakGustKmh)}</span>
@@ -678,7 +692,7 @@ export default function App() {
                   return (
                     <div
                       key={idx}
-                      className="rounded-lg border p-2.5 sm:p-3 flex flex-col justify-between items-center text-center shrink-0 w-[84px] sm:w-auto transition-transform duration-200 hover:-translate-y-0.5"
+                      className="hover-zoom rounded-lg border p-2.5 sm:p-3 flex flex-col justify-between items-center text-center shrink-0 w-[84px] sm:w-auto"
                       style={{
                         backgroundColor: 'var(--bg-primary)',
                         borderColor: slot.isNow ? 'var(--text-secondary)' : 'var(--border-subtle)'
@@ -734,20 +748,27 @@ export default function App() {
 
       {/* SETTINGS DRAWER */}
       {settingsOpen && (
-        <div className="fixed inset-0 z-50 flex justify-end bg-black/70 backdrop-blur-xs">
-          <div className="w-full max-w-sm h-full border-l p-6 flex flex-col justify-between overflow-y-auto animate-slide-in"
-            style={{ backgroundColor: 'var(--bg-primary)', borderColor: 'var(--border-subtle)' }}>
+        <div
+          onClick={closeSettingsDrawer}
+          className={`fixed inset-0 z-50 flex justify-end bg-black/70 backdrop-blur-xs ${settingsClosing ? 'backdrop-exit' : 'backdrop-enter'}`}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className={`w-full max-w-sm h-full border-l p-6 flex flex-col justify-between overflow-y-auto ${settingsClosing ? 'animate-slide-out' : 'animate-slide-in-slow'}`}
+            style={{ backgroundColor: 'var(--bg-primary)', borderColor: 'var(--border-subtle)' }}
+          >
             <div>
               <div className="flex items-center justify-between pb-5 border-b" style={{ borderColor: 'var(--border-subtle)' }}>
                 <div>
-                  <span className="text-[10px] uppercase tracking-[0.2em]" style={{ color: 'var(--text-secondary)' }}>
+                  <span className="font-display-outline text-xs tracking-widest block">
                     MAKE IT YOURS
                   </span>
-                  <h2 className="text-3xl mt-1">Settings</h2>
+                  <h2 className="text-3xl mt-0.5">Settings</h2>
                 </div>
                 <button
-                  onClick={() => setSettingsOpen(false)}
-                  className="p-2 rounded-lg border cursor-pointer transition-transform duration-200 hover:scale-105"
+                  onClick={closeSettingsDrawer}
+                  aria-label="Close settings"
+                  className="hover-zoom p-2 rounded-lg border cursor-pointer"
                   style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border-subtle)' }}
                 >
                   <X className="w-4 h-4" />
@@ -772,7 +793,7 @@ export default function App() {
                     </div>
                     <button
                       onClick={() => setDarkMode(!darkMode)}
-                      className={`w-10 h-5 rounded-full p-0.5 transition-colors duration-200 cursor-pointer ${darkMode ? 'bg-white' : 'bg-zinc-700'}`}
+                      className={`hover-zoom w-10 h-5 rounded-full p-0.5 transition-colors duration-200 cursor-pointer ${darkMode ? 'bg-white' : 'bg-zinc-700'}`}
                     >
                       <div className={`w-4 h-4 rounded-full transition-transform duration-200 ${darkMode ? 'translate-x-5 bg-black' : 'translate-x-0 bg-white'}`} />
                     </button>
@@ -787,7 +808,7 @@ export default function App() {
                     </div>
                     <button
                       onClick={() => setUseKnots(!useKnots)}
-                      className={`w-10 h-5 rounded-full p-0.5 transition-colors duration-200 cursor-pointer ${useKnots ? 'bg-white' : 'bg-zinc-700'}`}
+                      className={`hover-zoom w-10 h-5 rounded-full p-0.5 transition-colors duration-200 cursor-pointer ${useKnots ? 'bg-white' : 'bg-zinc-700'}`}
                     >
                       <div className={`w-4 h-4 rounded-full transition-transform duration-200 ${useKnots ? 'translate-x-5 bg-black' : 'translate-x-0 bg-white'}`} />
                     </button>
@@ -802,7 +823,7 @@ export default function App() {
                     </div>
                     <button
                       onClick={() => setShowMetar(!showMetar)}
-                      className={`w-10 h-5 rounded-full p-0.5 transition-colors duration-200 cursor-pointer ${showMetar ? 'bg-white' : 'bg-zinc-700'}`}
+                      className={`hover-zoom w-10 h-5 rounded-full p-0.5 transition-colors duration-200 cursor-pointer ${showMetar ? 'bg-white' : 'bg-zinc-700'}`}
                     >
                       <div className={`w-4 h-4 rounded-full transition-transform duration-200 ${showMetar ? 'translate-x-5 bg-black' : 'translate-x-0 bg-white'}`} />
                     </button>
@@ -829,7 +850,7 @@ export default function App() {
                           href={project.url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="flex items-center justify-between text-xs hover:text-sky-400 transition-colors duration-200 py-0.5"
+                          className="hover-zoom flex items-center justify-between text-xs hover:text-sky-400 py-0.5 rounded px-1 -mx-1"
                         >
                           <span>{project.label}</span>
                           <ExternalLink className="w-3 h-3 opacity-70" />
@@ -842,7 +863,7 @@ export default function App() {
             </div>
 
             <div className="pt-4 border-t text-xs" style={{ borderColor: 'var(--border-subtle)', color: 'var(--text-secondary)' }}>
-              AMWeather v1.16 · Render Static Build Ready
+              AMWeather v1.17 · Render Static Build Ready
             </div>
           </div>
         </div>
