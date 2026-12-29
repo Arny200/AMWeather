@@ -8,8 +8,8 @@
   --text-primary: #FFFFFF;
   --text-secondary: #8A93A6;
   --accent: #FFFFFF;
-  --stroke-outline: rgba(255, 255, 255, 0.92);
-  --outline-fill: rgba(255, 255, 255, 0.08);
+  --stroke-outline: rgba(255, 255, 255, 0.94);
+  --outline-fill: #000000;
 }
 
 .light-theme {
@@ -20,8 +20,8 @@
   --text-primary: #0B0E14;
   --text-secondary: #5A6478;
   --accent: #0B0E14;
-  --stroke-outline: rgba(11, 14, 20, 0.9);
-  --outline-fill: rgba(11, 14, 20, 0.06);
+  --stroke-outline: rgba(11, 14, 20, 0.92);
+  --outline-fill: #FFFFFF;
 }
 
 html {
@@ -58,7 +58,7 @@ h1, h2, h3, h4, h5, h6, .font-display-condensed {
   font-variant-numeric: normal;
 }
 
-/* Easier-to-read outlined condensed display font */
+/* Large display outline (header station title) */
 .font-display-outline {
   font-family: 'Anton', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
   letter-spacing: 0.055em;
@@ -67,7 +67,21 @@ h1, h2, h3, h4, h5, h6, .font-display-condensed {
   line-height: 1.1;
   font-variant-numeric: normal;
   color: var(--outline-fill);
-  -webkit-text-stroke: 1.45px var(--stroke-outline);
+  -webkit-text-stroke: 1.35px var(--stroke-outline);
+  paint-order: stroke fill;
+}
+
+/* Small section eyebrow outline with black interior and crisp thin stroke */
+.font-display-outline-sm {
+  font-family: 'Anton', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 0.85rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  font-weight: 400;
+  line-height: 1.15;
+  font-variant-numeric: normal;
+  color: var(--outline-fill);
+  -webkit-text-stroke: 0.9px var(--stroke-outline);
   paint-order: stroke fill;
 }
 
@@ -109,6 +123,17 @@ h1, h2, h3, h4, h5, h6, .font-display-condensed {
 
 .telemetry-card:hover {
   transform: scale(1.015);
+}
+
+/* Main full-width hourly forecast boxes: scale cleanly without animate-panel overriding hover */
+.forecast-box {
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, background-color 0.25s ease;
+  will-change: transform;
+  transform-origin: center center;
+}
+
+.forecast-box:hover {
+  transform: scale(1.014);
 }
 
 /* Slower slide-in animation for settings menu */

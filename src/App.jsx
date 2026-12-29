@@ -422,7 +422,7 @@ export default function App() {
                 style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border-subtle)' }}>
                 <div className="flex items-start justify-between">
                   <div>
-                    <span className="font-display-outline text-xs tracking-widest block">
+                    <span className="font-display-outline-sm block">
                       RIGHT NOW · STATION REPORT
                     </span>
                     <h2 className="text-xl sm:text-2xl mt-0.5">{location.name}</h2>
@@ -462,7 +462,7 @@ export default function App() {
                 style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border-subtle)' }}>
                 <div className="flex items-center justify-between">
                   <div>
-                    <span className="font-display-outline text-xs tracking-widest block">
+                    <span className="font-display-outline-sm block">
                       AIRSPACE CONDITIONS
                     </span>
                     <h2 className="text-xl sm:text-2xl mt-0.5">Flight Telemetry</h2>
@@ -513,7 +513,7 @@ export default function App() {
                 style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border-subtle)' }}>
                 <div className="flex items-start justify-between">
                   <div>
-                    <span className="font-display-outline text-xs tracking-widest block">
+                    <span className="font-display-outline-sm block">
                       DAYLIGHT & LUNAR LEG
                     </span>
                     <h2 className="text-xl sm:text-2xl mt-0.5">Solar & Moon Ephemeris</h2>
@@ -590,11 +590,11 @@ export default function App() {
             </main>
 
             {/* HOURLY PRECIPITATION TELEMETRY SECTION */}
-            <section className="telemetry-card rounded-xl border p-4 sm:p-6 animate-panel"
-              style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border-subtle)', animationDelay: '0.18s' }}>
+            <section className="forecast-box rounded-xl border p-4 sm:p-6"
+              style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border-subtle)' }}>
               <div className="flex flex-wrap items-center justify-between gap-3 mb-4 sm:mb-5">
                 <div>
-                  <span className="font-display-outline text-xs tracking-widest block">
+                  <span className="font-display-outline-sm block">
                     PRECIPITATION RADAR · 12-HOUR OUTLOOK
                   </span>
                   <h2 className="text-xl sm:text-2xl mt-0.5">
@@ -663,11 +663,11 @@ export default function App() {
             </section>
 
             {/* HOURLY WIND VECTOR & SPEED TELEMETRY SECTION */}
-            <section className="telemetry-card rounded-xl border p-4 sm:p-6 animate-panel"
-              style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border-subtle)', animationDelay: '0.24s' }}>
+            <section className="forecast-box rounded-xl border p-4 sm:p-6"
+              style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border-subtle)' }}>
               <div className="flex flex-wrap items-center justify-between gap-3 mb-4 sm:mb-5">
                 <div>
-                  <span className="font-display-outline text-xs tracking-widest block">
+                  <span className="font-display-outline-sm block">
                     SURFACE WINDS · 12-HOUR VECTOR OUTLOOK
                   </span>
                   <h2 className="text-xl sm:text-2xl mt-0.5">
@@ -688,7 +688,17 @@ export default function App() {
                     <span style={{ color: 'var(--text-secondary)' }}>GUST: </span>
                     <span className="font-semibold">{formatWind(peakGustKmh)}</span>
                   </div>
-                  <Wind className="w-5 h-5 opacity-60 hidden sm:block" />
+                  <button
+                    type="button"
+                    onClick={() => setUseKnots(!useKnots)}
+                    title={useKnots ? 'Switch wind units to km/h' : 'Switch wind units to knots (kt)'}
+                    aria-label={useKnots ? 'Switch wind units to km/h' : 'Switch wind units to knots'}
+                    className="hover-zoom p-1.5 rounded-lg border cursor-pointer flex items-center gap-1"
+                    style={{ backgroundColor: 'var(--bg-primary)', borderColor: 'var(--border-subtle)' }}
+                  >
+                    <Wind className="w-4 h-4 text-sky-400" />
+                    <span className="text-[10px] font-semibold">{useKnots ? 'KT' : 'KM/H'}</span>
+                  </button>
                 </div>
               </div>
 
@@ -742,11 +752,11 @@ export default function App() {
             </section>
 
             {/* HOURLY TEMPERATURE FORECAST SECTION (MATCHING HOURLY RAIN UI) */}
-            <section className="telemetry-card rounded-xl border p-4 sm:p-6 animate-panel"
-              style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border-subtle)', animationDelay: '0.28s' }}>
+            <section className="forecast-box rounded-xl border p-4 sm:p-6"
+              style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border-subtle)' }}>
               <div className="flex flex-wrap items-center justify-between gap-3 mb-4 sm:mb-5">
                 <div>
-                  <span className="font-display-outline text-xs tracking-widest block">
+                  <span className="font-display-outline-sm block">
                     THERMAL PROFILE · 12-HOUR OUTLOOK
                   </span>
                   <h2 className="text-xl sm:text-2xl mt-0.5">
@@ -841,7 +851,7 @@ export default function App() {
             <div>
               <div className="flex items-center justify-between pb-5 border-b" style={{ borderColor: 'var(--border-subtle)' }}>
                 <div>
-                  <span className="font-display-outline text-xs tracking-widest block">
+                  <span className="font-display-outline-sm block">
                     MAKE IT YOURS
                   </span>
                   <h2 className="text-3xl mt-0.5">Settings</h2>
@@ -944,7 +954,7 @@ export default function App() {
             </div>
 
             <div className="pt-4 border-t text-xs" style={{ borderColor: 'var(--border-subtle)', color: 'var(--text-secondary)' }}>
-              AMWeather v1.18 · Render Static Build Ready
+              AMWeather v1.19 · Render Static Build Ready
             </div>
           </div>
         </div>
