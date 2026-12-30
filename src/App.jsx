@@ -380,7 +380,7 @@ export default function App() {
               <span className="hover-zoom px-2.5 py-1.5 rounded-md border flex items-center gap-1.5 truncate"
                 style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border-subtle)' }}>
                 <MapPin className="w-3.5 h-3.5 shrink-0" style={{ color: 'var(--text-secondary)' }} />
-                <span className="truncate">{location.lat.toFixed(1)}°N, {Math.abs(location.lon).toFixed(1)}°{location.lon >= 0 ? 'E' : 'W'}</span>
+                <span className="truncate">{location.lat.toFixed(1)}Â°N, {Math.abs(location.lon).toFixed(1)}Â°{location.lon >= 0 ? 'E' : 'W'}</span>
               </span>
               <span className="hover-zoom px-2.5 py-1.5 rounded-md border font-semibold shrink-0"
                 style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border-subtle)' }}>
@@ -395,7 +395,7 @@ export default function App() {
               <div className="flex items-center gap-2.5">
                 <CloudSun className="w-4 h-4 text-sky-400 shrink-0" />
                 <span>
-                  <strong className="font-semibold">{location.name}:</strong> Currently {Math.round(current.temperature_2m)}°C with {getConditionText(current.weather_code).toLowerCase()}. Winds at {formatWind(current.wind_speed_10m)}.
+                  <strong className="font-semibold">{location.name}:</strong> Currently {Math.round(current.temperature_2m)}Â°C with {getConditionText(current.weather_code).toLowerCase()}. Winds at {formatWind(current.wind_speed_10m)}.
                 </span>
               </div>
               <div className="hover-zoom flex items-center gap-1.5 px-2 py-0.5 rounded border font-mono-tabular text-[11px] shrink-0"
@@ -423,7 +423,7 @@ export default function App() {
                 <div className="flex items-start justify-between">
                   <div>
                     <span className="font-display-outline-sm block">
-                      RIGHT NOW · STATION REPORT
+                      RIGHT NOW Â· STATION REPORT
                     </span>
                     <h2 className="text-xl sm:text-2xl mt-0.5">{location.name}</h2>
                   </div>
@@ -432,12 +432,12 @@ export default function App() {
 
                 <div className="my-5 sm:my-6 flex items-center gap-4 sm:gap-5">
                   <div className="text-5xl sm:text-6xl font-bold font-mono-tabular tracking-tight">
-                    {Math.round(current.temperature_2m)}°
+                    {Math.round(current.temperature_2m)}Â°
                   </div>
                   <div>
                     <div className="text-xs sm:text-sm font-medium">{getConditionText(current.weather_code)}</div>
                     <div className="text-[11px] sm:text-xs mt-1" style={{ color: 'var(--text-secondary)' }}>
-                      Feels {Math.round(current.apparent_temperature)}° · H:{Math.round(weather.daily.temperature_2m_max[0])}° L:{Math.round(weather.daily.temperature_2m_min[0])}°
+                      Feels {Math.round(current.apparent_temperature)}Â° Â· H:{Math.round(weather.daily.temperature_2m_max[0])}Â° L:{Math.round(weather.daily.temperature_2m_min[0])}Â°
                     </div>
                   </div>
                 </div>
@@ -477,7 +477,7 @@ export default function App() {
                       <Navigation className="w-4 h-4 shrink-0" /> Wind Vector
                     </span>
                     <span className="font-mono-tabular font-semibold">
-                      {String(current.wind_direction_10m).padStart(3, '0')}° @ {formatWind(current.wind_speed_10m)}
+                      {String(current.wind_direction_10m).padStart(3, '0')}Â° @ {formatWind(current.wind_speed_10m)}
                     </span>
                   </div>
 
@@ -570,7 +570,7 @@ export default function App() {
 
                 <div>
                   <span className="text-[10px] uppercase tracking-[0.15em] block mb-2" style={{ color: 'var(--text-secondary)' }}>
-                    NEXT 4 HOURS · TEMP
+                    NEXT 4 HOURS Â· TEMP
                   </span>
                   <div className="grid grid-cols-4 gap-1.5 sm:gap-2 text-center">
                     {hourlyForecast.slice(1, 5).map((slot, idx) => (
@@ -580,7 +580,7 @@ export default function App() {
                           {slot.time}
                         </div>
                         <div className="text-xs sm:text-sm font-semibold mt-1">
-                          {Math.round(slot.temp)}°
+                          {Math.round(slot.temp)}Â°
                         </div>
                       </div>
                     ))}
@@ -595,7 +595,7 @@ export default function App() {
               <div className="flex flex-wrap items-center justify-between gap-3 mb-4 sm:mb-5">
                 <div>
                   <span className="font-display-outline-sm block">
-                    PRECIPITATION RADAR · 12-HOUR OUTLOOK
+                    PRECIPITATION RADAR Â· 12-HOUR OUTLOOK
                   </span>
                   <h2 className="text-xl sm:text-2xl mt-0.5">
                     Hourly Rain Forecast
@@ -653,7 +653,7 @@ export default function App() {
                         </div>
                         <div className="text-[10px] sm:text-[11px] pt-1 border-t mt-1 font-medium"
                           style={{ borderColor: 'var(--border-subtle)' }}>
-                          {Math.round(slot.temp)}°
+                          {Math.round(slot.temp)}Â°
                         </div>
                       </div>
                     </div>
@@ -668,7 +668,7 @@ export default function App() {
               <div className="flex flex-wrap items-center justify-between gap-3 mb-4 sm:mb-5">
                 <div>
                   <span className="font-display-outline-sm block">
-                    SURFACE WINDS · 12-HOUR VECTOR OUTLOOK
+                    SURFACE WINDS Â· 12-HOUR VECTOR OUTLOOK
                   </span>
                   <h2 className="text-xl sm:text-2xl mt-0.5">
                     Hourly Wind Speed & Direction
@@ -738,7 +738,7 @@ export default function App() {
                           {formatWindValueOnly(slot.windSpeedKmh)} <span className="text-[9px] font-normal">{useKnots ? 'kt' : 'km/h'}</span>
                         </div>
                         <div className="text-[9px] sm:text-[10px] truncate" style={{ color: 'var(--text-secondary)' }}>
-                          {String(Math.round(slot.windDir)).padStart(3, '0')}° {getCardinalDirection(slot.windDir)}
+                          {String(Math.round(slot.windDir)).padStart(3, '0')}Â° {getCardinalDirection(slot.windDir)}
                         </div>
                         <div className="text-[9px] sm:text-[10px] pt-1 border-t mt-1 truncate"
                           style={{ borderColor: 'var(--border-subtle)', color: 'var(--text-secondary)' }}>
@@ -757,7 +757,7 @@ export default function App() {
               <div className="flex flex-wrap items-center justify-between gap-3 mb-4 sm:mb-5">
                 <div>
                   <span className="font-display-outline-sm block">
-                    THERMAL PROFILE · 12-HOUR OUTLOOK
+                    THERMAL PROFILE Â· 12-HOUR OUTLOOK
                   </span>
                   <h2 className="text-xl sm:text-2xl mt-0.5">
                     Hourly Temperature Forecast
@@ -768,12 +768,12 @@ export default function App() {
                   <div className="hover-zoom px-2.5 py-1.5 rounded-lg border"
                     style={{ backgroundColor: 'var(--bg-primary)', borderColor: 'var(--border-subtle)' }}>
                     <span style={{ color: 'var(--text-secondary)' }}>PEAK: </span>
-                    <span className="text-amber-400 font-semibold">{peakTemp12h}°</span>
+                    <span className="text-amber-400 font-semibold">{peakTemp12h}Â°</span>
                   </div>
                   <div className="hover-zoom px-2.5 py-1.5 rounded-lg border"
                     style={{ backgroundColor: 'var(--bg-primary)', borderColor: 'var(--border-subtle)' }}>
                     <span style={{ color: 'var(--text-secondary)' }}>LOW: </span>
-                    <span className="text-sky-400 font-semibold">{lowTemp12h}°</span>
+                    <span className="text-sky-400 font-semibold">{lowTemp12h}Â°</span>
                   </div>
                   <Thermometer className="w-5 h-5 opacity-60 hidden sm:block" />
                 </div>
@@ -809,7 +809,7 @@ export default function App() {
 
                       <div className="space-y-0.5 w-full">
                         <div className="text-xs font-bold truncate">
-                          {Math.round(slot.temp)}°
+                          {Math.round(slot.temp)}Â°
                         </div>
                         <div className="text-[9px] sm:text-[10px] truncate" style={{ color: 'var(--text-secondary)' }}>
                           {slot.isDay ? 'Daylight' : 'Night'}
@@ -827,6 +827,12 @@ export default function App() {
           </div>
         )}
       </div>
+      {/* NATIVE BANNER AD */}
+      <div className="mt-6 px-2">
+        <div className="rounded-xl border p-3" style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border-subtle)' }}>
+          <div id="container-034237facc50879c2c944f0fc83f96f6"></div>
+        </div>
+      </div>
 
       {/* FOOTER */}
       <footer className="mt-8 pt-4 border-t flex flex-wrap items-center justify-between text-[10px] sm:text-[11px] gap-2 px-2"
@@ -834,7 +840,7 @@ export default function App() {
         <span className="flex items-center gap-1.5">
           <Radio className="w-3.5 h-3.5 shrink-0" /> AMWeather Aviation Meteorological Suite
         </span>
-        <span>Live telemetry via Open-Meteo · Hosted on Render</span>
+        <span>Live telemetry via Open-Meteo Â· Hosted on Render</span>
       </footer>
 
       {/* SETTINGS DRAWER */}
@@ -954,7 +960,7 @@ export default function App() {
             </div>
 
             <div className="pt-4 border-t text-xs" style={{ borderColor: 'var(--border-subtle)', color: 'var(--text-secondary)' }}>
-              AMWeather v1.19 · Render Static Build Ready
+              AMWeather v1.19 Â· Render Static Build Ready
             </div>
           </div>
         </div>
