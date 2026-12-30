@@ -827,12 +827,7 @@ export default function App() {
           </div>
         )}
       </div>
-      {/* NATIVE BANNER AD */}
-      <div className="mt-6 px-2">
-        <div className="rounded-xl border p-3" style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border-subtle)' }}>
-          <div id="container-034237facc50879c2c944f0fc83f96f6"></div>
-        </div>
-      </div>
+
 
       {/* FOOTER */}
       <footer className="mt-8 pt-4 border-t flex flex-wrap items-center justify-between text-[10px] sm:text-[11px] gap-2 px-2"
